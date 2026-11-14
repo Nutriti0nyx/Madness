@@ -15,7 +15,7 @@ intents = discord.Intents.default()
 intents.message_content = True      # nécessaire pour lire les messages
 intents.members = True              # nécessaire pour détecter les nouveaux membres
 
-bot = commands.Bot(command_prefix="!", intents=intents)
+bot = commands.Bot(command_prefix="master:", intents=intents)
 
 @bot.event
 async def on_ready():
@@ -56,7 +56,7 @@ async def connect(ctx, user: discord.Member = None):
             channel = discord.utils.get(server.text_channels, name=user.name)
             await channel.set_permissions(user, view_channel=False)
             await ctx.send("Puisse le sort lui être favorable...")
-            await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=True)
+            await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=True, send_messages=True)
         except:
             await ctx.send("Il a changé de nom, ce con !")
     else:
@@ -64,21 +64,23 @@ async def connect(ctx, user: discord.Member = None):
 
 
 @bot.command()
-async def disconnect(ctx, *, all, user: discord.Member = None):
+async def disconnect(ctx, *, user = None):
+    if not user == "all":
+        user = await commands.MemberConverter().convert(ctx, user)
     if ctx.author.guild_permissions.administrator:
-        if user is None:
+        if user in (None,"all"):
             if ctx.message.reference:
                 user = (await ctx.channel.fetch_message(ctx.message.reference.message_id)).author
             else:
-                if all == "all":
+                if user == "all":
                     for member in ctx.channel.members:
                         try:
                             channel = discord.utils.get(server.text_channels, name=member.name)
                             await channel.set_permissions(member, view_channel=True)
                             await ctx.send("Puisse le sort lui être favorable...")
-                            await ctx.guild.get_channel(getScene()).set_permissions(member, view_channel=False)
+                            await ctx.guild.get_channel(getScene()).set_permissions(member, view_channel=False, send_messages=True)
                         except:
-                            await ctx.send("Il a changé de nom, ce con !")
+                            print("Pas de salon attitré pour " + member.name)
                     await ctx.send("Rideau !")
                 else:
                     await ctx.send("Dis moi qui, peut-être ?")
@@ -88,13 +90,41 @@ async def disconnect(ctx, *, all, user: discord.Member = None):
             channel = discord.utils.get(server.text_channels, name=user.name)
             await channel.set_permissions(user, view_channel=True)
             await ctx.send("Puisse le sort lui être favorable...")
-            await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=False)
+            await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=False, send_messages=True)
         except:
             await ctx.send("Il a changé de nom, ce con !")
     else:
         await ctx.send("T'as tenté quoi sale fou ?")
 
+@bot.command()
+async def awake(ctx, *, user: discord.Member = None):
+    if ctx.author.guild_permissions.administrator:
+        if user is None:
+            if ctx.message.reference:
+                user = (await ctx.channel.fetch_message(ctx.message.reference.message_id)).author
+            else:
+                await ctx.send("Dis moi qui, peut-être ?")
+                return
+        server = ctx.guild
+        await ctx.send("Juste un coup d'oeil...")
+        await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=True, send_messages=False)
+    else:
+        await ctx.send("T'as tenté quoi sale fou ?")
 
+@bot.command()
+async def blind(ctx, *, user: discord.Member = None):
+    if ctx.author.guild_permissions.administrator:
+        if user is None:
+            if ctx.message.reference:
+                user = (await ctx.channel.fetch_message(ctx.message.reference.message_id)).author
+            else:
+                await ctx.send("Dis moi qui, peut-être ?")
+                return
+        server = ctx.guild
+        await ctx.send("Il est en assez.")
+        await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=False, send_messages=True)
+    else:
+        await ctx.send("T'as tenté quoi sale fou ?")
 
 @bot.command()
 async def scene(ctx, *, channel: discord.TextChannel):
