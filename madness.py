@@ -305,7 +305,7 @@ async def assign(ctx, *, args):
             f.write(str(count + 1))
             f.truncate()
         role = await role.edit(name=f"Patient #{(count + 1):04d} : {subject}")
-        anchor = server.get_role(1572224344472428655)
+        anchor = server.get_role(1572271796613554176)
         await role.move(above=anchor)
         await anchor.move(above=role)
         await user.add_roles(role)
