@@ -279,6 +279,8 @@ async def free(ctx):
         await log(ctx, "free", "uc", member, scene)
     await ctx.guild.get_channel(getScene()).send(embed=resume) #*Ref : l75
 
+
+#* Role
 @bot.command()
 async def assign(ctx, *, args):
     if ctx.author.guild_permissions.administrator:
@@ -303,7 +305,9 @@ async def assign(ctx, *, args):
             f.write(str(count + 1))
             f.truncate()
         role = await role.edit(name=f"Patient #{(count + 1):04d} : {subject}")
-        await role.move(above=server.get_role(1572224344472428655))
+        anchor = server.get_role(1572224344472428655)
+        await role.move(above=anchor)
+        await anchor.move(above=role)
         await user.add_roles(role)
         await ctx.send(f"{role.name} assigné")
         await log(ctx, "assign", "u", user, None)
