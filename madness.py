@@ -2,6 +2,7 @@
 
 import os
 import discord
+import re
 from discord.ext import commands
 from dotenv import load_dotenv
 
@@ -92,7 +93,7 @@ def getScene():
     with open("scene", "r") as f:
         return int(f.read().strip())
 
-async def log(ctx, command, type, user, channel):
+async def log(ctx, command, type, user = None, channel = None):
     log_channel = ctx.guild.get_channel(1571479290808369182)
     if not log_channel:
         print("Log channel not found.")
@@ -163,6 +164,7 @@ async def on_member_join(member):
         await log(member, "welcome", "!u", member, channel)
 
 #?---------------------------[COMMANDS]-------------------------------
+
 #* Start RP
 @bot.command()
 async def connect(ctx, user: discord.Member = None):
@@ -277,11 +279,40 @@ async def free(ctx):
         await log(ctx, "free", "uc", member, scene)
     await ctx.guild.get_channel(getScene()).send(embed=resume) #*Ref : l75
 
+@bot.command()
+async def assign(ctx, *, args):
+    if ctx.author.guild_permissions.administrator:
+        id = re.search(r"<@!?(\d+)>",args)
+        if id:
+            user = ctx.guild.get_member(int(id.group(1)))
+        else:
+            if ctx.message.reference:
+                user = (await ctx.channel.fetch_message(ctx.message.reference.message_id)).author
+            else:
+                await ctx.send("Dis moi qui, peut-être ?")
+                return
+        subject = " ".join(args.split(id.group(0))) if id else args
+        if subject is None:
+            await ctx.send("T'as pas donné de nom")
+            return
+        server = ctx.guild
+        role = await server.create_role(name="En cours...", hoist=True)
+        with open("count","r+") as f:
+            count = int(f.read().strip())
+            f.seek(0)
+            f.write(str(count + 1))
+            f.truncate()
+        role = await role.edit(name=f"Patient #{(count + 1):04d} : {subject}")
+        await role.move(above=server.get_role(1572224344472428655))
+        await user.add_roles(role)
+        await ctx.send(f"{role.name} assigné")
+        await log(ctx, "assign", "u", user, None)
+
 
 #* Change scene
 @bot.command()
 async def scene(ctx, *, channel: discord.TextChannel):
-    try:
+    try: 
         if ctx.author.guild_permissions.administrator:
             with open("scene","w") as f:
                 f.write(str(channel.id))
@@ -306,7 +337,7 @@ async def magic(ctx):
         log(ctx, "magic", "!c", None, ctx.channel)
 
 
-#* Spectate
+#* Force join
 @bot.command()
 async def force(ctx, *, user: discord.Member = None):
     try:
@@ -335,6 +366,7 @@ async def force(ctx, *, user: discord.Member = None):
             await ctx.send("T'as tenté quoi sale fou ?")
     except:
         await log(user, "welcome", "!u", user, None)
+
 #?---------------------------[BOT RUN]-------------------------------
 bot.run(TOKEN) 
 
