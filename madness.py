@@ -154,11 +154,13 @@ async def on_member_join(member):
             channel = await server.create_text_channel(f"{member.name}", overwrites={server.default_role: discord.PermissionOverwrite(view_channel=False), member: discord.PermissionOverwrite(view_channel=True)})
             global welcome #*Ref : l10
             await channel.send(embed=welcome)
+            await channel.send("<@705370814647763004>")
             await log(member, "welcome", "u", member, channel)
         else:
             await channel.set_permissions(member, view_channel=True)
             global welcomeBack #*Ref : l26
             await channel.send(embed=welcomeBack)
+            await channel.send("<@705370814647763004>")
             await log(member, "welcome", "u", member, channel)
     except:
         await log(member, "welcome", "!u", member, channel)
