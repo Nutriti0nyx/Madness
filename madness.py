@@ -39,6 +39,12 @@ welcomeBack.set_thumbnail(url="https://media.discordapp.net/attachments/15714387
 welcomeBack.set_footer(text="I'm not mad ! I'm not mad !",
                        icon_url="https://media.discordapp.net/attachments/1571438749362036806/1571441838693290024/image.png?ex=6afabec2&is=6af96d42&hm=ac73d96f39c1d6e6974248c72adb9b710d1ec941f212ce9bbb8d93760c4707ce&format=webp&quality=lossless")
 
+
+#* Leave
+goodbye = discord.Embed(title="Quelqu'un est parti.",
+                        description="Voilà quelqu'un qui ne se réveillera jamais...",
+                        colour=0xf50000)
+
 #* Connect
 connection = discord.Embed(title="Affectation du patient...",
                            description="Puisse le sort lui être favorable...",
@@ -81,6 +87,7 @@ pause = discord.Embed(description="# PAUSE !",
 resume = discord.Embed(description="# ON REPREND !",
                            colour=0xf50000)
 
+#* Free
 oneUseEmbed = discord.Embed(title="C'était pas scripté, ça...",
                            description="Si vous voyez ce salon, c'est que le bot a rencontré un souci. On vous invite à mentionner <@705370814647763004> pour régler ça.",
                            colour=0xf50000)
@@ -165,6 +172,18 @@ async def on_member_join(member):
     except:
         await log(member, "welcome", "!u", member, channel)
 
+
+@bot.event
+async def on_member_remove(member):
+    server = member.guild
+    channel = discord.utils.get(server.text_channels, name=member.name)
+    if channel is None:
+        await log(member, "unknown leave", "u", member, channel)
+    else:
+        global goodbye #*Ref : l44
+        await channel.send("<@705370814647763004>")
+        await channel.send(embed=goodbye)
+        await log(member, "leave", "u", member, channel)
 #?---------------------------[COMMANDS]-------------------------------
 
 #* Start RP
@@ -183,7 +202,7 @@ async def connect(ctx, user: discord.Member = None):
         try:
             channel = discord.utils.get(server.text_channels, name=user.name)
             await channel.set_permissions(user, view_channel=False)
-            await ctx.send(embed=connection) #*Ref : l26
+            await ctx.send(embed=connection) #*Ref : l49
             await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=True, send_messages=True)
         except:
             await ctx.send("Il a changé de nom, ce con !")
@@ -210,7 +229,7 @@ async def disconnect(ctx, *, user = None):
                         except:
                             print("Pas de salon attitré pour " + member.name)
                             await log(ctx, "disconnect", "!u", user, None)
-                    await ctx.send(embed=adisconnection) #*Ref : l55
+                    await ctx.send(embed=adisconnection) #*Ref : l63
                 else:
                     await ctx.send("Dis moi qui, peut-être ?")
                 return
@@ -218,7 +237,7 @@ async def disconnect(ctx, *, user = None):
         try:
             channel = discord.utils.get(server.text_channels, name=user.name)
             await channel.set_permissions(user, view_channel=True)
-            await ctx.send(embed=disconnection) #*Ref : l41
+            await ctx.send(embed=disconnection) #*Ref : l56
             await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=False, send_messages=True)
             await log(ctx, "disconnect", "u", user, None)
         except:
@@ -239,7 +258,7 @@ async def awake(ctx, *, user: discord.Member = None):
                 await ctx.send("Dis moi qui, peut-être ?")
                 return
         server = ctx.guild
-        await ctx.send(embed=spectate) #*Ref : l62
+        await ctx.send(embed=spectate) #*Ref : l69
         await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=True, send_messages=False)
         await log(ctx, "awake", "u", user, None)
     else:
@@ -257,7 +276,7 @@ async def blind(ctx, *, user: discord.Member = None):
                 await ctx.send("Dis moi qui, peut-être ?")
                 return
         server = ctx.guild
-        await ctx.send(embed=unspectate) #*Ref : l69
+        await ctx.send(embed=unspectate) #*Ref : l76
         await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=False, send_messages=True)
         await log(ctx, "blind", "u", user, None)
     else:
@@ -270,7 +289,7 @@ async def freeze(ctx):
         scene = ctx.guild.get_channel(getScene())
         await scene.set_permissions(member, view_channel=scene.overwrites_for(member).view_channel, send_messages=False)
         await log(ctx, "freeze", "uc", member, scene)
-    await ctx.guild.get_channel(getScene()).send(embed=pause) #*Ref : l75
+    await ctx.guild.get_channel(getScene()).send(embed=pause) #*Ref : l82
 
 #* Resume
 @bot.command()
@@ -279,7 +298,7 @@ async def free(ctx):
         scene = ctx.guild.get_channel(getScene())
         await scene.set_permissions(member, view_channel=scene.overwrites_for(member).view_channel, send_messages=None)
         await log(ctx, "free", "uc", member, scene)
-    await ctx.guild.get_channel(getScene()).send(embed=resume) #*Ref : l75
+    await ctx.guild.get_channel(getScene()).send(embed=resume) #*Ref : l82
 
 
 #* Role
@@ -334,7 +353,7 @@ async def scene(ctx, *, channel: discord.TextChannel):
 async def magic(ctx):
     try:
         if ctx.author.guild_permissions.administrator:
-            await ctx.send(embed=oneUseEmbed)
+            await ctx.send(embed=oneUseEmbed) #*Ref : l91
             for member in ctx.channel.members:
                 await ctx.channel.set_permissions(member, view_channel=False)
         else:
