@@ -6,6 +6,15 @@ import re
 from discord.ext import commands
 from dotenv import load_dotenv
 
+#?---------------------------[GLOBAL]-------------------------------
+
+CATEGORIES = {"FORGOTTEN" : 1580239977869086832,
+"FERN" : 1578392038028742727,
+"INVITED" : 1578391769723305984,
+"FOOLS" : 1578391241068908605,
+"CURIOUS" : 1578390882946785310
+}
+
 #?---------------------------[EMBED]-------------------------------
 
 #* First join
@@ -184,6 +193,8 @@ async def on_member_remove(member):
         await channel.send("<@705370814647763004>")
         await channel.send(embed=goodbye)
         await log(member, "leave", "u", member, channel)
+        category = await bot.fetch_channel(CATEGORIES["FORGOTTEN"])   
+        await channel.edit(category=category)
 #?---------------------------[COMMANDS]-------------------------------
 
 #* Start RP
@@ -391,6 +402,12 @@ async def force(ctx, *, user: discord.Member = None):
             await ctx.send("T'as tenté quoi sale fou ?")
     except:
         await log(user, "welcome", "!u", user, None)
+
+#* Change channel category
+@bot.command()
+async def set(ctx, *, type):
+    category = await bot.fetch_channel(CATEGORIES[type])
+    await ctx.channel.edit(category=category)
 
 #?---------------------------[BOT RUN]-------------------------------
 bot.run(TOKEN) 
