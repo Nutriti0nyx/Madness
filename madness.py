@@ -105,6 +105,13 @@ oneUseEmbed.set_image(url="https://media.discordapp.net/attachments/157143874936
 
 #?---------------------------[FUNCTIONS]-------------------------------
 
+def sanitize(username):
+    sanitized = ""
+    for char in username:
+        if not char in "._":
+            sanitized+=char
+    return sanitized
+
 def getScene():
     with open("scene", "r") as f:
         return int(f.read().strip())
@@ -164,10 +171,10 @@ async def on_ready():
 async def on_member_join(member):
     try:
         server = member.guild
-        channel = discord.utils.get(server.text_channels, name=member.name)
+        channel = discord.utils.get(server.text_channels, name=sanitize(member.name))
         await member.guild.get_channel(1571853905552474192).set_permissions(member, view_channel=False)
         if channel is None:
-            channel = await server.create_text_channel(f"{member.name}", overwrites={server.default_role: discord.PermissionOverwrite(view_channel=False), member: discord.PermissionOverwrite(view_channel=True)})
+            channel = await server.create_text_channel(sanitize(member.name), overwrites={server.default_role: discord.PermissionOverwrite(view_channel=False), member: discord.PermissionOverwrite(view_channel=True)})
             global welcome #*Ref : l10
             await channel.send(embed=welcome)
             await channel.send("<@705370814647763004>")
@@ -185,7 +192,7 @@ async def on_member_join(member):
 @bot.event
 async def on_member_remove(member):
     server = member.guild
-    channel = discord.utils.get(server.text_channels, name=member.name)
+    channel = discord.utils.get(server.text_channels, name=sanitize(member.name))
     if channel is None:
         await log(member, "unknown leave", "u", member, channel)
     else:
@@ -211,7 +218,7 @@ async def connect(ctx, user: discord.Member = None):
                 return
         server = ctx.guild
         try:
-            channel = discord.utils.get(server.text_channels, name=user.name)
+            channel = discord.utils.get(server.text_channels, name=sanitize(user.name))
             await channel.set_permissions(user, view_channel=False)
             await ctx.send(embed=connection) #*Ref : l49
             await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=True, send_messages=True)
@@ -233,7 +240,7 @@ async def disconnect(ctx, *, user = None):
                 if user == "all":
                     for member in ctx.channel.members:
                         try:
-                            channel = discord.utils.get(server.text_channels, name=member.name)
+                            channel = discord.utils.get(server.text_channels, name=sanitize(member.name))
                             await channel.set_permissions(member, view_channel=True)
                             await ctx.guild.get_channel(getScene()).set_permissions(member, view_channel=False, send_messages=True)
                             await log(ctx, "disconnect", "u", user, None)
@@ -246,7 +253,7 @@ async def disconnect(ctx, *, user = None):
                 return
         server = ctx.guild
         try:
-            channel = discord.utils.get(server.text_channels, name=user.name)
+            channel = discord.utils.get(server.text_channels, name=sanitize(user.name))
             await channel.set_permissions(user, view_channel=True)
             await ctx.send(embed=disconnection) #*Ref : l56
             await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=False, send_messages=True)
@@ -386,10 +393,10 @@ async def force(ctx, *, user: discord.Member = None):
                     await ctx.send("Dis moi qui, peut-être ?")
                     return
             server = ctx.guild
-            channel = discord.utils.get(server.text_channels, name=user.name)
+            channel = discord.utils.get(server.text_channels, name=sanitize(user.name))
             await user.guild.get_channel(1571853905552474192).set_permissions(user, view_channel=False)
             if channel is None:
-                channel = await server.create_text_channel(f"{user.name}", overwrites={server.default_role: discord.PermissionOverwrite(view_channel=False), user: discord.PermissionOverwrite(view_channel=True)})
+                channel = await server.create_text_channel(sanitize(user.name), overwrites={server.default_role: discord.PermissionOverwrite(view_channel=False), user: discord.PermissionOverwrite(view_channel=True)})
                 global welcome #*Ref : l10
                 await channel.send(embed=welcome)
                 await log(user, "welcome", "uc", user, channel) #! Doesn't
