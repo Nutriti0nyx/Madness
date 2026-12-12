@@ -352,7 +352,7 @@ async def scene(ctx, *, channel: discord.TextChannel):
         if ctx.author.guild_permissions.administrator:
             with open("scene","w") as f:
                 f.write(str(channel.id))
-            ctx.send("Changé")
+            await ctx.send("Changé")
             log(ctx, "scene", "c", None, channel)
         else:
             await ctx.send("T'as tenté quoi sale fou ?")
