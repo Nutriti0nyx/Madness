@@ -353,11 +353,11 @@ async def scene(ctx, *, channel: discord.TextChannel):
             with open("scene","w") as f:
                 f.write(str(channel.id))
             await ctx.send("Changé")
-            log(ctx, "scene", "c", None, channel)
+            await log(ctx, "scene", "c", None, channel)
         else:
             await ctx.send("T'as tenté quoi sale fou ?")
     except:
-         log(ctx, "!c", None, channel)
+        await log(ctx, "scene", "!c", None, channel)
 
 #* Custom
 @bot.command()
@@ -370,7 +370,7 @@ async def magic(ctx):
         else:
             await ctx.send("T'as tenté quoi sale fou ?")
     except:
-        log(ctx, "magic", "!c", None, ctx.channel)
+        await log(ctx, "magic", "!c", None, ctx.channel)
 
 
 #* Force join
