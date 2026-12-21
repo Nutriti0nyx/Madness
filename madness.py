@@ -15,6 +15,16 @@ CATEGORIES = {"FORGOTTEN" : 1580239977869086832,
 "CURIOUS" : 1578390882946785310
 }
 
+VIDEO = {
+    "0004102": "https://youtu.be/HWIirFVriAU",  # Abigael
+    "0002102": "https://youtu.be/QcuAGKQduXE",  # Vivian
+    "0003102": "https://youtu.be/MmimNY8dv8Y",  # Machine
+    "0007102": "https://youtu.be/-gQzci5YW0o",  # Chen
+    "0008102": "https://youtu.be/KzJb8m4WaCc",  # Bri
+    "0009101": "https://youtu.be/AZ9ZB2K-Low",  # Az
+    "0005102": "https://youtu.be/_eUzMYEPZsU",  # Ambre
+}
+
 #?---------------------------[EMBED]-------------------------------
 
 #* First join
@@ -92,7 +102,7 @@ unspectate.set_image(url="https://media.discordapp.net/attachments/1571438749362
 pause = discord.Embed(description="# PAUSE !",
                            colour=0xf50000)
 
-#* Free
+#* Resume
 resume = discord.Embed(description="# ON REPREND !",
                            colour=0xf50000)
 
@@ -365,6 +375,18 @@ async def scene(ctx, *, channel: discord.TextChannel):
             await ctx.send("T'as tenté quoi sale fou ?")
     except:
         await log(ctx, "scene", "!c", None, channel)
+
+#* Access video
+@bot.command()
+async def access(ctx, *, number):
+    if ctx.author.guild_permissions.administrator:
+        code = number.split(" ")[-1]
+        if code in VIDEO:
+            await ctx.send(VIDEO[code])
+        else:
+            await ctx.send("Code inconnu.")
+    else:
+        await ctx.send("T'as tenté quoi sale fou ?")
 
 #* Custom
 @bot.command()
