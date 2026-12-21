@@ -118,7 +118,7 @@ oneUseEmbed.set_image(url="https://media.discordapp.net/attachments/157143874936
 def sanitize(username):
     sanitized = ""
     for char in username:
-        if not char in "._":
+        if not char in ".":
             sanitized+=char
     return sanitized
 
