@@ -23,6 +23,7 @@ VIDEO = {
     "0008102": "https://youtu.be/KzJb8m4WaCc",  # Bri
     "0009101": "https://youtu.be/AZ9ZB2K-Low",  # Az
     "0005102": "https://youtu.be/_eUzMYEPZsU",  # Ambre
+    "B[!]":"https://youtu.be/-2neOyoq6y4"
 }
 
 #?---------------------------[EMBED]-------------------------------
