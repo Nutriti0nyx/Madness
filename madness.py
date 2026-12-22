@@ -250,7 +250,7 @@ async def disconnect(ctx, *, user = None):
                         else:
                             await channel.set_permissions(member, view_channel=True)
                             await ctx.guild.get_channel(getScene()).set_permissions(member, view_channel=False, send_messages=True)
-                            await log(ctx, "disconnect", "u", user, None)
+                            await log(ctx, "disconnect", "u", member, None)
                     await ctx.send(embed=adisconnection) #*Ref : l63
                 else:
                     await ctx.send("Dis moi qui, peut-être ?")
