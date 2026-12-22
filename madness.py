@@ -276,6 +276,7 @@ async def next(ctx, *, user = None):
             else:
                 if user == "all":
                     for member in ctx.channel.members:
+                        if member.bot: continue
                         await ctx.channel.set_permissions(member, view_channel=False)
                         await ctx.guild.get_channel(getScene()).set_permissions(member, view_channel=True, send_messages=True)
                         await log(ctx, "next", "u", member, None)
