@@ -263,6 +263,33 @@ async def disconnect(ctx, *, user = None):
     else:
         await ctx.send("T'as tenté quoi sale fou ?")
 
+#* Change everyone
+@bot.command()
+async def next(ctx, *, user = None):
+    if not user in ("all", None):
+        user = await commands.MemberConverter().convert(ctx, user)
+    if ctx.author.guild_permissions.administrator:
+        server = ctx.guild
+        if user in (None,"all"):
+            if ctx.message.reference:
+                user = (await ctx.channel.fetch_message(ctx.message.reference.message_id)).author
+            else:
+                if user == "all":
+                    for member in ctx.channel.members:
+                        await ctx.channel.set_permissions(member, view_channel=False)
+                        await ctx.guild.get_channel(getScene()).set_permissions(member, view_channel=True, send_messages=True)
+                        await log(ctx, "next", "u", member, None)
+                    await ctx.send("Tout le monde dégage !")
+                else:
+                    await ctx.send("Dis moi qui, peut-être ?")
+                return
+        await ctx.channel.set_permissions(member, view_channel=False)
+        await ctx.guild.get_channel(getScene()).set_permissions(member, view_channel=True, send_messages=True)
+        await ctx.send("You ! Out !")
+        await log(ctx, "next", "u", user, None)
+    else:
+        await ctx.send("T'as tenté quoi sale fou ?")
+
 #* Spectate
 @bot.command()
 async def awake(ctx, *, user: discord.Member = None):
