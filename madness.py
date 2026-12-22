@@ -179,24 +179,21 @@ async def on_ready():
 
 @bot.event
 async def on_member_join(member):
-    try:
-        server = member.guild
-        channel = discord.utils.get(server.text_channels, name=sanitize(member.name))
-        await member.guild.get_channel(1571853905552474192).set_permissions(member, view_channel=False)
-        if channel is None:
-            channel = await server.create_text_channel(sanitize(member.name), overwrites={server.default_role: discord.PermissionOverwrite(view_channel=False), member: discord.PermissionOverwrite(view_channel=True)})
-            global welcome #*Ref : l10
-            await channel.send(embed=welcome)
-            await channel.send("<@705370814647763004>")
-            await log(member, "welcome", "u", member, channel)
-        else:
-            await channel.set_permissions(member, view_channel=True)
-            global welcomeBack #*Ref : l26
-            await channel.send(embed=welcomeBack)
-            await channel.send("<@705370814647763004>")
-            await log(member, "welcome", "u", member, channel)
-    except:
-        await log(member, "welcome", "!u", member, channel)
+    server = member.guild
+    channel = discord.utils.get(server.text_channels, name=sanitize(member.name))
+    await member.guild.get_channel(1571853905552474192).set_permissions(member, view_channel=False)
+    if channel is None:
+        channel = await server.create_text_channel(sanitize(member.name), overwrites={server.default_role: discord.PermissionOverwrite(view_channel=False), member: discord.PermissionOverwrite(view_channel=True)})
+        global welcome #*Ref : l10
+        await channel.send(embed=welcome)
+        await channel.send("<@705370814647763004>")
+        await log(member, "welcome", "u", member, channel)
+    else:
+        await channel.set_permissions(member, view_channel=True)
+        global welcomeBack #*Ref : l26
+        await channel.send(embed=welcomeBack)
+        await channel.send("<@705370814647763004>")
+        await log(member, "welcome", "u", member, channel)
 
 
 @bot.event
@@ -227,13 +224,10 @@ async def connect(ctx, user: discord.Member = None):
                 await log(ctx, "connect", "!u", user, None)
                 return
         server = ctx.guild
-        try:
-            channel = discord.utils.get(server.text_channels, name=sanitize(user.name))
-            await channel.set_permissions(user, view_channel=False)
-            await ctx.send(embed=connection) #*Ref : l49
-            await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=True, send_messages=True)
-        except:
-            await ctx.send("Il a changé de nom, ce con !")
+        channel = discord.utils.get(server.text_channels, name=sanitize(user.name))
+        await channel.set_permissions(user, view_channel=False)
+        await ctx.send(embed=connection) #*Ref : l49
+        await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=True, send_messages=True)
     else:
         await ctx.send("T'as tenté quoi sale fou ?")
 
@@ -243,34 +237,26 @@ async def disconnect(ctx, *, user = None):
     if not user in ("all", None):
         user = await commands.MemberConverter().convert(ctx, user)
     if ctx.author.guild_permissions.administrator:
+        server = ctx.guild
         if user in (None,"all"):
             if ctx.message.reference:
                 user = (await ctx.channel.fetch_message(ctx.message.reference.message_id)).author
             else:
                 if user == "all":
                     for member in ctx.channel.members:
-                        try:
-                            channel = discord.utils.get(server.text_channels, name=sanitize(member.name))
-                            await channel.set_permissions(member, view_channel=True)
-                            await ctx.guild.get_channel(getScene()).set_permissions(member, view_channel=False, send_messages=True)
-                            await log(ctx, "disconnect", "u", user, None)
-                        except:
-                            print("Pas de salon attitré pour " + member.name)
-                            await log(ctx, "disconnect", "!u", user, None)
+                        channel = discord.utils.get(server.text_channels, name=sanitize(member.name))
+                        await channel.set_permissions(member, view_channel=True)
+                        await ctx.guild.get_channel(getScene()).set_permissions(member, view_channel=False, send_messages=True)
+                        await log(ctx, "disconnect", "u", user, None)
                     await ctx.send(embed=adisconnection) #*Ref : l63
                 else:
                     await ctx.send("Dis moi qui, peut-être ?")
                 return
-        server = ctx.guild
-        try:
-            channel = discord.utils.get(server.text_channels, name=sanitize(user.name))
-            await channel.set_permissions(user, view_channel=True)
-            await ctx.send(embed=disconnection) #*Ref : l56
-            await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=False, send_messages=True)
-            await log(ctx, "disconnect", "u", user, None)
-        except:
-            await ctx.send("Il a changé de nom, ce con !") 
-            await log(ctx, "disconnect", "!u", user, None)
+        channel = discord.utils.get(server.text_channels, name=sanitize(user.name))
+        await channel.set_permissions(user, view_channel=True)
+        await ctx.send(embed=disconnection) #*Ref : l56
+        await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=False, send_messages=True)
+        await log(ctx, "disconnect", "u", user, None)
     else:
         await ctx.send("T'as tenté quoi sale fou ?")
 
@@ -365,16 +351,13 @@ async def assign(ctx, *, args):
 #* Change scene
 @bot.command()
 async def scene(ctx, *, channel: discord.TextChannel):
-    try: 
-        if ctx.author.guild_permissions.administrator:
-            with open("scene","w") as f:
-                f.write(str(channel.id))
-            await ctx.send("Changé")
-            await log(ctx, "scene", "c", None, channel)
-        else:
-            await ctx.send("T'as tenté quoi sale fou ?")
-    except:
-        await log(ctx, "scene", "!c", None, channel)
+    if ctx.author.guild_permissions.administrator:
+        with open("scene","w") as f:
+            f.write(str(channel.id))
+        await ctx.send("Changé")
+        await log(ctx, "scene", "c", None, channel)
+    else:
+        await ctx.send("T'as tenté quoi sale fou ?")
 
 #* Access video
 @bot.command()
@@ -391,52 +374,49 @@ async def access(ctx, *, number):
 #* Custom
 @bot.command()
 async def magic(ctx):
-    try:
-        if ctx.author.guild_permissions.administrator:
-            await ctx.send(embed=oneUseEmbed) #*Ref : l91
-            for member in ctx.channel.members:
-                await ctx.channel.set_permissions(member, view_channel=False)
-        else:
-            await ctx.send("T'as tenté quoi sale fou ?")
-    except:
-        await log(ctx, "magic", "!c", None, ctx.channel)
+    if ctx.author.guild_permissions.administrator:
+        await ctx.send(embed=oneUseEmbed) #*Ref : l91
+        for member in ctx.channel.members:
+            await ctx.channel.set_permissions(member, view_channel=False)
+    else:
+        await ctx.send("T'as tenté quoi sale fou ?")
 
 
 #* Force join
 @bot.command()
 async def force(ctx, *, user: discord.Member = None):
-    try:
-        if ctx.author.guild_permissions.administrator:
-            if user is None:
-                if ctx.message.reference:
-                    user = (await ctx.channel.fetch_message(ctx.message.reference.message_id)).author
-                else:
-                    await log(ctx, "awake", "!u", user, None)
-                    await ctx.send("Dis moi qui, peut-être ?")
-                    return
-            server = ctx.guild
-            channel = discord.utils.get(server.text_channels, name=sanitize(user.name))
-            await user.guild.get_channel(1571853905552474192).set_permissions(user, view_channel=False)
-            if channel is None:
-                channel = await server.create_text_channel(sanitize(user.name), overwrites={server.default_role: discord.PermissionOverwrite(view_channel=False), user: discord.PermissionOverwrite(view_channel=True)})
-                global welcome #*Ref : l10
-                await channel.send(embed=welcome)
-                await log(user, "welcome", "uc", user, channel) #! Doesn't
+    if ctx.author.guild_permissions.administrator:
+        if user is None:
+            if ctx.message.reference:
+                user = (await ctx.channel.fetch_message(ctx.message.reference.message_id)).author
             else:
-                await channel.set_permissions(user, view_channel=True)
-                global welcomeBack #*Ref : l26
-                await channel.send(embed=welcomeBack)
-                await log(user, "welcome", "uc", user, channel)
+                await log(ctx, "awake", "!u", user, None)
+                await ctx.send("Dis moi qui, peut-être ?")
+                return
+        server = ctx.guild
+        channel = discord.utils.get(server.text_channels, name=sanitize(user.name))
+        await user.guild.get_channel(1571853905552474192).set_permissions(user, view_channel=False)
+        if channel is None:
+            channel = await server.create_text_channel(sanitize(user.name), overwrites={server.default_role: discord.PermissionOverwrite(view_channel=False), user: discord.PermissionOverwrite(view_channel=True)})
+            global welcome #*Ref : l10
+            await channel.send(embed=welcome)
+            await log(user, "welcome", "uc", user, channel) #! Doesn't
         else:
-            await ctx.send("T'as tenté quoi sale fou ?")
-    except:
-        await log(user, "welcome", "!u", user, None)
+            await channel.set_permissions(user, view_channel=True)
+            global welcomeBack #*Ref : l26
+            await channel.send(embed=welcomeBack)
+            await log(user, "welcome", "uc", user, channel)
+    else:
+        await ctx.send("T'as tenté quoi sale fou ?")
 
 #* Change channel category
 @bot.command()
 async def set(ctx, *, type):
-    category = await bot.fetch_channel(CATEGORIES[type])
-    await ctx.channel.edit(category=category)
+    if ctx.author.guild_permissions.administrator:
+        category = await bot.fetch_channel(CATEGORIES[type])
+        await ctx.channel.edit(category=category)
+    else:
+        await ctx.send("T'as tenté quoi sale fou ?")
 
 #?---------------------------[BOT RUN]-------------------------------
 bot.run(TOKEN) 
