@@ -245,9 +245,12 @@ async def disconnect(ctx, *, user = None):
                 if user == "all":
                     for member in ctx.channel.members:
                         channel = discord.utils.get(server.text_channels, name=sanitize(member.name))
-                        await channel.set_permissions(member, view_channel=True)
-                        await ctx.guild.get_channel(getScene()).set_permissions(member, view_channel=False, send_messages=True)
-                        await log(ctx, "disconnect", "u", user, None)
+                        if channel is None:
+                            await log(ctx, "disconnect", "!u", member, None)
+                        else:
+                            await channel.set_permissions(member, view_channel=True)
+                            await ctx.guild.get_channel(getScene()).set_permissions(member, view_channel=False, send_messages=True)
+                            await log(ctx, "disconnect", "u", user, None)
                     await ctx.send(embed=adisconnection) #*Ref : l63
                 else:
                     await ctx.send("Dis moi qui, peut-être ?")
