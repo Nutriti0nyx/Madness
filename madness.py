@@ -269,7 +269,6 @@ async def next(ctx, *, user = None):
     if not user in ("all", None):
         user = await commands.MemberConverter().convert(ctx, user)
     if ctx.author.guild_permissions.administrator:
-        server = ctx.guild
         if user in (None,"all"):
             if ctx.message.reference:
                 user = (await ctx.channel.fetch_message(ctx.message.reference.message_id)).author
@@ -283,8 +282,8 @@ async def next(ctx, *, user = None):
                 else:
                     await ctx.send("Dis moi qui, peut-être ?")
                 return
-        await ctx.channel.set_permissions(member, view_channel=False)
-        await ctx.guild.get_channel(getScene()).set_permissions(member, view_channel=True, send_messages=True)
+        await ctx.channel.set_permissions(user, view_channel=False)
+        await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=True, send_messages=True)
         await ctx.send("You ! Out !")
         await log(ctx, "next", "u", user, None)
     else:
@@ -301,7 +300,6 @@ async def awake(ctx, *, user: discord.Member = None):
                 await log(ctx, "awake", "!u", user, None)
                 await ctx.send("Dis moi qui, peut-être ?")
                 return
-        server = ctx.guild
         await ctx.send(embed=spectate) #*Ref : l69
         await ctx.guild.get_channel(getScene()).set_permissions(user, view_channel=True, send_messages=False)
         await log(ctx, "awake", "u", user, None)
